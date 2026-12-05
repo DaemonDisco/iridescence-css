@@ -1,0 +1,98 @@
+/* palettes.css
+   Color presets for iridescence.css. Put one on the page or any element:
+     <html data-irid-palette="dracula">
+   or let visitors pick with radio inputs named "irid-palette".
+
+   Each one has a light and a dark side and follows color-scheme, so it
+   matches the visitor's light/dark mode. To pin a side, set color-scheme
+   yourself, use data-irid-scheme="light" / "dark", or radio inputs named
+   "irid-scheme".
+
+   Colors are from each theme's official palette. */
+
+
+[data-irid-scheme="light"],
+:root:has([name="irid-scheme"][value="light"]:checked) { color-scheme: light; }
+
+[data-irid-scheme="dark"],
+:root:has([name="irid-scheme"][value="dark"]:checked) { color-scheme: dark; }
+
+
+/* Catppuccin: Latte / Mocha. Mauve, pink, sapphire, green. */
+[data-irid-palette="catppuccin"],
+:root:has([name="irid-palette"][value="catppuccin"]:checked) {
+  --irid-c1: light-dark(#8839ef, #cba6f7);
+  --irid-c2: light-dark(#ea76cb, #f5c2e7);
+  --irid-c3: light-dark(#209fb5, #74c7ec);
+  --irid-c4: light-dark(#40a02b, #a6e3a1);
+  --irid-ink:       light-dark(#4c4f69, #cdd6f4);
+  --irid-base:      light-dark(#eff1f5, #1e1e2e);
+  --irid-base-deep: light-dark(#dce0e8, #11111b);
+  --irid-base-alt:  light-dark(#ccd0da, #313244);
+}
+
+/* Dracula: Alucard / Dracula. Purple, pink, cyan, green. */
+[data-irid-palette="dracula"],
+:root:has([name="irid-palette"][value="dracula"]:checked) {
+  --irid-c1: light-dark(#644ac9, #bd93f9);
+  --irid-c2: light-dark(#a3144d, #ff79c6);
+  --irid-c3: light-dark(#036a96, #8be9fd);
+  --irid-c4: light-dark(#14710a, #50fa7b);
+  --irid-ink:       light-dark(#1f1f1f, #f8f8f2);
+  --irid-base:      light-dark(#fffbeb, #282a36);
+  --irid-base-deep: light-dark(#ece9df, #191a21);
+  --irid-base-alt:  light-dark(#dedccf, #44475a);
+}
+
+/* Gruvbox: light / dark. Purple, blue, aqua, green. */
+[data-irid-palette="gruvbox"],
+:root:has([name="irid-palette"][value="gruvbox"]:checked) {
+  --irid-c1: light-dark(#8f3f71, #d3869b);
+  --irid-c2: light-dark(#076678, #83a598);
+  --irid-c3: light-dark(#427b58, #8ec07c);
+  --irid-c4: light-dark(#79740e, #b8bb26);
+  --irid-ink:       light-dark(#3c3836, #ebdbb2);
+  --irid-base:      light-dark(#fbf1c7, #282828);
+  --irid-base-deep: light-dark(#ebdbb2, #1d2021);
+  --irid-base-alt:  light-dark(#d5c4a1, #3c3836);
+}
+
+/* Nord: Snow Storm / Polar Night. Nord has no official light theme, so the
+   light side is the same accents on the Snow Storm colors. */
+[data-irid-palette="nord"],
+:root:has([name="irid-palette"][value="nord"]:checked) {
+  --irid-c1: #b48ead;
+  --irid-c2: light-dark(#5e81ac, #81a1c1);
+  --irid-c3: #88c0d0;
+  --irid-c4: #a3be8c;
+  --irid-ink:       light-dark(#2e3440, #eceff4);
+  --irid-base:      light-dark(#eceff4, #2e3440);
+  --irid-base-deep: light-dark(#e5e9f0, color-mix(in oklab, #2e3440 75%, #000));
+  --irid-base-alt:  light-dark(#d8dee9, #3b4252);
+}
+
+/* Rosé Pine: Dawn / Main. Iris, rose, foam, gold. */
+[data-irid-palette="rose-pine"],
+:root:has([name="irid-palette"][value="rose-pine"]:checked) {
+  --irid-c1: light-dark(#907aa9, #c4a7e7);
+  --irid-c2: light-dark(#d7827e, #ebbcba);
+  --irid-c3: light-dark(#56949f, #9ccfd8);
+  --irid-c4: light-dark(#ea9d34, #f6c177);
+  --irid-ink:       light-dark(#464261, #e0def4);
+  --irid-base:      light-dark(#faf4ed, #191724);
+  --irid-base-deep: light-dark(#f2e9e1, color-mix(in oklab, #191724 75%, #000));
+  --irid-base-alt:  light-dark(#fffaf3, #26233a);
+}
+
+/* Tokyo Night: Day / Night. Magenta, blue, cyan, green. */
+[data-irid-palette="tokyo-night"],
+:root:has([name="irid-palette"][value="tokyo-night"]:checked) {
+  --irid-c1: light-dark(#9854f1, #bb9af7);
+  --irid-c2: light-dark(#2e7de9, #7aa2f7);
+  --irid-c3: light-dark(#007197, #7dcfff);
+  --irid-c4: light-dark(#587539, #9ece6a);
+  --irid-ink:       light-dark(#3760bf, #c0caf5);
+  --irid-base:      light-dark(#e1e2e7, #1a1b26);
+  --irid-base-deep: light-dark(#d0d5e3, #16161e);
+  --irid-base-alt:  light-dark(#c4c8da, #292e42);
+}

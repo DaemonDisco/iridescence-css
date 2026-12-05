@@ -1,0 +1,301 @@
+/* iridescence.css
+   Animated iridescent effects in plain CSS.
+
+   Everything runs off one animated number, --irid-t (0 → 2π). From it I mix
+   three moving colors, --irid-1..3. Each one cycles c1 → c2 → c3 and round
+   again, one step apart, so the colors always move forward instead of
+   swinging back. The cycle mixes in oklab: oklch goes round the color
+   wheel the short way, which can flip sides mid-loop and jump. (The shimmer backdrop adds c4 to its cycle.) Every effect
+   is built from those three, so changing the slots (or loading a palette
+   from palettes.css) re-tints all of it.
+
+   The grain variants and .irid-icon need irid-defs.svg pasted into the page. */
+
+@property --irid-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@keyframes irid-clock {
+  from { --irid-t: 0; }
+  to   { --irid-t: 6.28318; }
+}
+
+:root {
+  /* Catppuccin Latte in light mode, Mocha in dark. */
+  color-scheme: light dark;
+  --irid-c1: light-dark(#8839ef, #cba6f7);   /* mauve    */
+  --irid-c2: light-dark(#ea76cb, #f5c2e7);   /* pink     */
+  --irid-c3: light-dark(#209fb5, #74c7ec);   /* sapphire */
+  --irid-c4: light-dark(#40a02b, #a6e3a1);   /* green    */
+  --irid-ink:       light-dark(#4c4f69, #cdd6f4);
+  --irid-base:      light-dark(#eff1f5, #1e1e2e);
+  --irid-base-deep: light-dark(#dce0e8, #11111b);
+  --irid-base-alt:  light-dark(#ccd0da, #313244);
+
+  --irid-period: 8s;   /* one full color loop */
+  --irid-speed: 1;
+  --irid-stroke: 2px;  /* border width for .irid-border / .irid-button */
+}
+
+:where(.irid, .irid-text, .irid-border, .irid-button, .irid-backdrop,
+       .irid-pearl, .irid-facet, .irid-focus, .irid-fringe) {
+  --irid-1: color-mix(in oklab,
+    color-mix(in oklab, var(--irid-c1) calc(pow(1 + cos(var(--irid-t)), 2) / (pow(1 + cos(var(--irid-t)), 2) + pow(1 + cos(var(--irid-t) - 2.094), 2)) * 100%), var(--irid-c2)) calc((1 - pow(1 + cos(var(--irid-t) + 2.094), 2) / 4.5) * 100%),
+    var(--irid-c3));
+  --irid-2: color-mix(in oklab,
+    color-mix(in oklab, var(--irid-c1) calc(pow(1 + cos(var(--irid-t) + 2.094), 2) / (pow(1 + cos(var(--irid-t) + 2.094), 2) + pow(1 + cos(var(--irid-t) + 2.094 - 2.094), 2)) * 100%), var(--irid-c2)) calc((1 - pow(1 + cos(var(--irid-t) + 2.094 + 2.094), 2) / 4.5) * 100%),
+    var(--irid-c3));
+  --irid-3: color-mix(in oklab,
+    color-mix(in oklab, var(--irid-c1) calc(pow(1 + cos(var(--irid-t) + 4.189), 2) / (pow(1 + cos(var(--irid-t) + 4.189), 2) + pow(1 + cos(var(--irid-t) + 4.189 - 2.094), 2)) * 100%), var(--irid-c2)) calc((1 - pow(1 + cos(var(--irid-t) + 4.189 + 2.094), 2) / 4.5) * 100%),
+    var(--irid-c3));
+  /* the lighter of ink and base: ink in dark mode, base in light mode */
+  --irid-light: light-dark(var(--irid-base), var(--irid-ink));
+}
+
+/* --irid-t runs 0 → 2π, so anything that turns should turn by whole
+   radians (1rad = one full turn per loop) or it jumps when the loop wraps.
+
+   160 steps per loop is 20fps at the default speed. The drift is slow
+   enough that it looks the same as 60fps, at a third of the repaints.
+   .irid-focus and .irid-fringe only run while they're in use. */
+:where(.irid, .irid-text, .irid-border, .irid-button, .irid-backdrop,
+       .irid-pearl, .irid-facet,
+       .irid-focus:is(:hover, :focus-within), .irid-fringe:is(:hover, :focus-visible)) {
+  animation: irid-clock calc(var(--irid-period) / max(var(--irid-speed), 0.01)) steps(160) infinite;
+  animation-play-state: var(--irid-play, running);
+}
+
+/* Pausing just flips --irid-play. .irid-paused freezes everything inside it.
+   Reduced motion holds a still frame; a checkbox with id="motion-toggle"
+   anywhere on the page flips that preference either way. */
+.irid-paused { --irid-play: paused; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not(:has(#motion-toggle:checked)) { --irid-play: paused; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(#motion-toggle:checked) { --irid-play: paused; }
+}
+
+/* Slowly orbiting points for the radial "pools" of color. */
+:where(.irid-backdrop, .irid-facet, .irid-text) {
+  --irid-pool-a: calc(30% + cos(var(--irid-t)) * 20%) calc(40% + sin(var(--irid-t)) * 20%);
+  --irid-pool-b: calc(70% + sin(var(--irid-t)) * 20%) calc(60% + cos(var(--irid-t)) * 20%);
+  --irid-pool-c: calc(50% + sin(var(--irid-t) + 3) * 25%) calc(40% + cos(var(--irid-t)) * 10%);
+}
+
+
+/* Text: the gradient clipped to the letters. */
+.irid-text {
+  color: var(--irid-ink);
+  background-image:
+    radial-gradient(circle at var(--irid-pool-a), var(--irid-2), transparent 60%),
+    radial-gradient(circle at var(--irid-pool-b), var(--irid-1), transparent 60%),
+    linear-gradient(90deg, var(--irid-3), var(--irid-ink) 50%, var(--irid-1));
+  background-size: 150% 150%;
+  background-position: center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.irid-text.irid-grain { filter: url(#irid-grain-in); }
+
+
+/* Border, button and focus share one stroke: a gradient masked down to its
+   padding, hollow inside, so it works over any background. Give
+   .irid-border a border-radius; the button is a pill. */
+.irid-border,
+.irid-button,
+.irid-focus {
+  position: relative;
+}
+.irid-border::before,
+.irid-button::before,
+.irid-focus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--irid-stroke);
+  background: linear-gradient(calc(135deg + var(--irid-t) * 1rad),
+                              var(--irid-1), var(--irid-2), var(--irid-3), var(--irid-1));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.irid-button {
+  border-radius: 999px;
+}
+.irid-button::before {
+  background: linear-gradient(to right, var(--irid-2), var(--irid-1), var(--irid-3), var(--irid-2));
+  background-size: 200% 100%;
+  background-position: calc(50% + sin(var(--irid-t)) * 50%) 0;
+}
+.irid-border.irid-grain::before,
+.irid-button.irid-grain::before { filter: url(#irid-grain-in); }
+
+
+/* Focus rails: faint on hover, full while focus is inside, like the focused
+   window in a tiling WM. Needs a tabindex or something focusable inside. */
+.irid-focus::after {
+  inset: -1px;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+.irid-focus:hover::after        { opacity: 0.45; }
+.irid-focus:focus-within::after { opacity: 1; }
+
+
+/* Fringe: color fringing (chromatic aberration) on hover. The text picks
+   up the moving color and the fringes sway side to side. SVGs inside get
+   it too. */
+.irid-fringe:is(:hover, :focus-visible) {
+  --off: calc(sin(var(--irid-t) * 4) * 3px);
+  --left:  color-mix(in oklch, var(--irid-3) 85%, transparent);
+  --right: color-mix(in oklch, var(--irid-1) 85%, transparent);
+  --glow:  color-mix(in oklch, var(--irid-2) 50%, transparent);
+  color: var(--irid-2);
+  text-shadow: calc(var(--off) * -1) 0 var(--left), var(--off) 0 var(--right), 0 var(--off) 3px var(--glow);
+}
+.irid-fringe:is(:hover, :focus-visible) svg {
+  filter: drop-shadow(calc(var(--off) * -1) 0 var(--left))
+          drop-shadow(var(--off) 0 var(--right))
+          drop-shadow(0 var(--off) 3px var(--glow));
+}
+
+
+/* The backdrops are layers: put one first inside a positioned container. */
+.irid-backdrop,
+.irid-pearl,
+.irid-facet {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Shimmer brings in the fourth color: c1 → c2 → c3 → c4 instead of
+   c1 → c2 → c3. */
+.irid-backdrop {
+  --irid-1: color-mix(in oklab,
+    color-mix(in oklab, var(--irid-c1) calc(50% + cos(var(--irid-t)) * 50%), var(--irid-c3)) calc(cos(var(--irid-t)) * cos(var(--irid-t)) * 100%),
+    color-mix(in oklab, var(--irid-c2) calc(50% + sin(var(--irid-t)) * 50%), var(--irid-c4)));
+  --irid-2: color-mix(in oklab,
+    color-mix(in oklab, var(--irid-c1) calc(50% + cos(var(--irid-t) + 2.094) * 50%), var(--irid-c3)) calc(cos(var(--irid-t) + 2.094) * cos(var(--irid-t) + 2.094) * 100%),
+    color-mix(in oklab, var(--irid-c2) calc(50% + sin(var(--irid-t) + 2.094) * 50%), var(--irid-c4)));
+  --irid-3: color-mix(in oklab,
+    color-mix(in oklab, var(--irid-c1) calc(50% + cos(var(--irid-t) + 4.189) * 50%), var(--irid-c3)) calc(cos(var(--irid-t) + 4.189) * cos(var(--irid-t) + 4.189) * 100%),
+    color-mix(in oklab, var(--irid-c2) calc(50% + sin(var(--irid-t) + 4.189) * 50%), var(--irid-c4)));
+}
+
+/* Backdrop: an oil-slick shimmer. Three pools of color drift over a slow
+   wash. */
+.irid-backdrop {
+  background-image:
+    radial-gradient(circle at var(--irid-pool-a), color-mix(in oklch, var(--irid-1) 55%, transparent), transparent 70%),
+    radial-gradient(circle at var(--irid-pool-b), color-mix(in oklch, var(--irid-2) 50%, transparent), transparent 70%),
+    radial-gradient(circle at var(--irid-pool-c), color-mix(in oklch, var(--irid-3) 40%, transparent), transparent 60%),
+    linear-gradient(calc(var(--irid-t) * -1rad), var(--irid-base), var(--irid-base-alt));
+}
+.irid-backdrop.irid-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  filter: url(#irid-grain);
+  mix-blend-mode: color-dodge;
+  opacity: 0.55;
+}
+
+
+/* Pearl: the palette washed out toward the ink color, with a slow sheen. */
+.irid-pearl {
+  --pearl-1: color-mix(in oklch, var(--irid-1) 45%, var(--irid-light));
+  --pearl-2: color-mix(in oklch, var(--irid-2) 40%, var(--irid-light));
+  --pearl-3: color-mix(in oklch, var(--irid-3) 35%, var(--irid-light));
+  background-image:
+    radial-gradient(circle at calc(50% + sin(var(--irid-t)) * 20%) calc(50% + cos(var(--irid-t)) * 20%),
+                    color-mix(in oklch, var(--pearl-1) 70%, transparent), transparent 70%),
+    radial-gradient(circle at calc(35% + cos(var(--irid-t) + 1) * 15%) calc(65% + sin(var(--irid-t) + 3) * 15%),
+                    color-mix(in oklch, var(--pearl-2) 70%, transparent), transparent 65%),
+    radial-gradient(circle at calc(70% + sin(var(--irid-t) + 4) * 20%) calc(30% + cos(var(--irid-t) + 2) * 10%),
+                    color-mix(in oklch, var(--pearl-3) 70%, transparent), transparent 65%),
+    linear-gradient(135deg, var(--irid-base-alt), var(--irid-base));
+}
+.irid-pearl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  --sheen: color-mix(in oklch, var(--irid-ink) 10%, transparent);
+  background: linear-gradient(calc(var(--irid-t) * -1rad),
+    var(--sheen), transparent 25%, var(--sheen) 50%, transparent 75%, var(--sheen));
+  mix-blend-mode: overlay;
+}
+
+
+/* Facet: crinkled foil. Two conic fans turning opposite ways, blended with
+   difference. All gradients, no SVG filter. */
+.irid-facet {
+  background-color: var(--irid-base-deep);
+  background-image:
+    radial-gradient(circle at var(--irid-pool-a), color-mix(in oklch, var(--irid-2) 50%, transparent), transparent 65%),
+    radial-gradient(circle at var(--irid-pool-b), color-mix(in oklch, var(--irid-1) 50%, transparent), transparent 65%);
+}
+.irid-facet::before,
+.irid-facet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: difference;
+  background: repeating-conic-gradient(from var(--turn) at var(--at),
+    var(--dark) 0deg, var(--irid-ink) 45deg, var(--dark) 90deg);
+  opacity: var(--alpha);
+}
+.irid-facet::before {
+  --turn: calc(var(--irid-t) * 0.25rad);
+  --at: calc(35% + sin(var(--irid-t)) * 8%) calc(45% + cos(var(--irid-t)) * 6%);
+  --dark: var(--irid-base-deep);
+  --alpha: 0.22;
+}
+.irid-facet::after {
+  --turn: calc(var(--irid-t) * -0.25rad);
+  --at: calc(65% + cos(var(--irid-t)) * 10%) calc(55% + sin(var(--irid-t)) * 8%);
+  --dark: color-mix(in oklch, var(--irid-c3) 15%, var(--irid-base-deep));
+  --alpha: 0.16;
+}
+
+
+/* Dots: a halftone screen laid over .irid-backdrop or .irid-pearl, like
+   the foil on a holographic sticker. (Facet already uses both its layers.) */
+.irid-dots:not(.irid-facet)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(color-mix(in oklch, var(--irid-ink) 18%, transparent) 1.5px, transparent 1.5px);
+  background-size: 5px 5px;
+  mix-blend-mode: overlay;
+}
+
+
+/* Icons: SVG shapes filled (or stroked, with .irid-outline) from one shared
+   gradient in irid-defs.svg. The defs carry .irid so their stops animate;
+   they pause when the page has no icons. */
+.irid-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+:root:not(:has(.irid-icon)) .irid-defs { animation-play-state: paused; }
+
+.irid-defs stop:nth-child(1) { stop-color: var(--irid-1); }
+.irid-defs stop:nth-child(2) { stop-color: var(--irid-2); }
+.irid-defs stop:nth-child(3) { stop-color: var(--irid-3); }
+
+.irid-icon { overflow: visible; }
+.irid-icon :where(path, rect, circle, polygon) { fill: url(#irid-gradient); }
+.irid-icon.irid-outline :where(path, rect, circle, polygon) {
+  fill: none;
+  stroke: url(#irid-gradient);
+}
+.irid-icon.irid-grain :where(path, rect, circle, polygon) { filter: url(#irid-grain-in); }
