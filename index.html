@@ -54,6 +54,12 @@
     .card h2 { display: flex; align-items: baseline; justify-content: space-between; }
     .opt { font-size: 0.8rem; font-weight: 400; opacity: 0.85; }
     .card:not(:has(.dots-toggle:checked)) .irid-dots::before { display: none; }
+    /* The motion toggle says what it will do, and a note explains still
+       effects to visitors whose device asks for reduced motion. */
+    @media (prefers-reduced-motion: reduce) { .if-moving { display: none; } }
+    @media (prefers-reduced-motion: no-preference) { .if-reduced, .motion-note { display: none; } }
+    .motion-note { margin: -1rem auto 2rem; max-width: 36rem; text-align: center; font-size: 0.9rem; opacity: 0.8; }
+    :root:has(#motion-toggle:checked) .motion-note { display: none; }
   </style>
 </head>
 <body id="top">
@@ -85,10 +91,11 @@
             <label><input type="radio" name="tempo" value="0.5"> ½×</label>
             <label><input type="radio" name="tempo" value="1" checked> 1×</label>
             <label><input type="radio" name="tempo" value="2"> 2×</label>
-            <label><input type="checkbox" id="motion-toggle"> flip motion</label>
+            <label><input type="checkbox" id="motion-toggle"> <span class="if-reduced">Enable Motion</span><span class="if-moving">Disable Motion</span></label>
         </fieldset>
       </div>
     </form>
+    <p class="motion-note">Your device asks for reduced motion, so everything is holding still. Tick <b>play motion</b> to see it move.</p>
 
     <div class="grid">
       <article class="card">
