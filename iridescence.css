@@ -1,5 +1,6 @@
-/* iridescence.css
+/* iridescence.css 0.2.0
    Animated iridescent effects in plain CSS.
+   https://github.com/DaemonDisco/iridescence-css
 
    Everything runs off one animated number, --irid-t (0 → 2π). From it I mix
    three moving colors, --irid-1..3. Each one cycles c1 → c2 → c3 and round
@@ -67,10 +68,14 @@
   animation-play-state: var(--irid-play, running);
 }
 
-/* Pausing just flips --irid-play. .irid-paused freezes everything inside it.
+/* Pausing just flips --irid-play. .irid-paused freezes everything inside it,
+   and .irid-hover holds everything inside it still until the pointer or
+   keyboard focus is on it. That's handy for backdrops on things like tabs
+   and menu bars, which would otherwise repaint all the time.
    Reduced motion holds a still frame; a checkbox with id="motion-toggle"
    anywhere on the page flips that preference either way. */
 .irid-paused { --irid-play: paused; }
+.irid-hover:not(:hover, :focus-within) { --irid-play: paused; }
 @media (prefers-reduced-motion: reduce) {
   :root:not(:has(#motion-toggle:checked)) { --irid-play: paused; }
 }
@@ -165,7 +170,10 @@
 }
 
 
-/* The backdrops are layers: put one first inside a positioned container. */
+/* The backdrops are layers: put one first inside a positioned container,
+   and give the content after it position: relative so it sits on top.
+   Or skip that: give the container isolation: isolate and the backdrop
+   z-index: -1, and it stays behind everything else in the container. */
 .irid-backdrop,
 .irid-pearl,
 .irid-facet {
@@ -198,14 +206,18 @@
     radial-gradient(circle at var(--irid-pool-c), color-mix(in oklch, var(--irid-3) 40%, transparent), transparent 60%),
     linear-gradient(calc(var(--irid-t) * -1rad), var(--irid-base), var(--irid-base-alt));
 }
-.irid-backdrop.irid-grain::after {
+/* Grain on top. Overlay works on light and dark backdrops alike (color-dodge
+   washed light ones out). .irid-grain-fine is a finer grain for thin
+   backdrops, like a menu bar, where the regular one is too coarse to see. */
+.irid-backdrop:is(.irid-grain, .irid-grain-fine)::after {
   content: "";
   position: absolute;
   inset: 0;
   filter: url(#irid-grain);
-  mix-blend-mode: color-dodge;
-  opacity: 0.55;
+  mix-blend-mode: overlay;
+  opacity: 0.8;
 }
+.irid-backdrop.irid-grain-fine::after { filter: url(#irid-grain-fine); opacity: 0.6; }
 
 
 /* Pearl: the palette washed out toward the ink color, with a slow sheen. */

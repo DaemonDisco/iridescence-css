@@ -19,6 +19,18 @@ I made these for my own site and desktop theme, and pulled them out so anyone ca
 
 The grain variants and the icons need `irid-defs.svg` pasted into the page once.
 
+The backdrops (shimmer, pearl, facet) are layers. Put one first inside a container with
+`position: relative` and give the content after it `position: relative` too, so it sits on
+top. Or give the container `isolation: isolate` and the backdrop `z-index: -1`, and it stays
+behind everything else without touching the content:
+
+```html
+<nav style="position: relative; isolation: isolate" class="irid-hover">
+  <span class="irid-backdrop irid-grain-fine" style="z-index: -1"></span>
+  …
+</nav>
+```
+
 ## Effects
 
 | Class | |
@@ -33,6 +45,7 @@ The grain variants and the icons need `irid-defs.svg` pasted into the page once.
 | `.irid-facet` | Crinkled foil. |
 | `svg.irid-icon` | Fills an SVG from one shared gradient; add `.irid-outline` for strokes. |
 | `.irid-grain` | Adds grain to text, borders, shimmer and icons. |
+| `.irid-grain-fine` | A finer grain for thin shimmer backdrops, like a menu bar, where `.irid-grain` is too coarse to see. |
 | `.irid-dots` | A halftone screen over `.irid-backdrop` or `.irid-pearl`, like a holographic sticker. |
 
 ## Palettes
@@ -79,7 +92,8 @@ Or use your own colors:
 | `--irid-stroke` | `2px` | Line width for `.irid-border` and `.irid-button`. |
 
 Set them on the element or anything above it. `.irid-paused` (or `--irid-play: paused`) freezes
-everything inside it.
+everything inside it, and `.irid-hover` holds everything inside it still until it's hovered or
+has keyboard focus.
 
 ## Motion and performance
 
@@ -88,7 +102,8 @@ everything inside it.
 - The animation runs at 20fps. The colors drift slowly enough that it looks the same as
   60fps, with a third of the repainting.
 - The big ones (shimmer, pearl, facet) repaint their whole area every frame,
-  so they cost the most. Text and buttons are cheap. Use the big ones sparingly.
+  so they cost the most. Text and buttons are cheap. Use the big ones sparingly, or put
+  `.irid-hover` on their container so they only move while someone's pointing at them.
 
 ## Browser support
 
