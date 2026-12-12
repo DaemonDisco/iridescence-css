@@ -1,5 +1,9 @@
 # iridescence.css
 
+[![Publish to GitHub Pages](https://github.com/DaemonDisco/iridescence-css/actions/workflows/pages.yml/badge.svg)](https://github.com/DaemonDisco/iridescence-css/actions/workflows/pages.yml)
+![License](https://img.shields.io/github/license/DaemonDisco/iridescence-css)
+![iridescence.css size](https://img.shields.io/github/size/DaemonDisco/iridescence-css/iridescence.css?label=iridescence.css)
+
 Iridescent effects in plain CSS: text, borders, buttons, focus outlines, color
 fringing, backdrops and SVG icons. No JavaScript, no build step, one stylesheet.
 
@@ -9,10 +13,18 @@ I made these for my own site and desktop theme, and pulled them out so anyone ca
 
 ## Using it
 
-```html
-<link rel="stylesheet" href="iridescence.css">
-<link rel="stylesheet" href="palettes.css">  <!-- optional -->
+Link it from jsDelivr, pinned to a release:
 
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DaemonDisco/iridescence-css@v0.2.0/iridescence.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DaemonDisco/iridescence-css@v0.2.0/palettes.css">  <!-- optional -->
+```
+
+Or download `iridescence.css` (and `palettes.css`, if you want the palettes) and link your own copies.
+
+Then add a class:
+
+```html
 <h1 class="irid-text">Hello</h1>
 <div class="irid-border" style="border-radius: 1rem">…</div>
 ```
